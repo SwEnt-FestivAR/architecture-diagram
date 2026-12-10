@@ -270,8 +270,9 @@
   const D = window.DIAGRAM;
   const NS = "http://www.w3.org/2000/svg";
   const FONT_URL = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2";
-  const TARGET_WIDTH = 15360; // 16K PNG width in pixels
-  const FALLBACK_WIDTH = 7680; // 8K, for browsers with smaller canvas limits
+  // PNG widths tried in order: 29K (just under Chrome's ~268M-pixel canvas limit),
+  // then 24K, 16K and 8K for browsers with smaller limits (e.g. Safari on iPhone).
+  const PNG_WIDTHS = [29696, 24576, 15360, 7680];
 
   async function fontDataUrl() {
     const blob = await (await fetch(FONT_URL)).blob();
@@ -333,15 +334,15 @@
   });
 
   onClick("download", "PNG", async () => {
-    const { svg, vb } = await buildSvg(TARGET_WIDTH);
+    const { svg, vb } = await buildSvg(PNG_WIDTHS[0]);
     const img = new Image();
     await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
     // Give the embedded font a moment to apply before rasterising.
     await new Promise((r) => setTimeout(r, 100));
 
-    // Try 16K first; fall back to 8K if the browser can't allocate a canvas that big.
+    // Largest first; step down if the browser can't allocate a canvas that big.
     let blob = null;
-    for (const width of [TARGET_WIDTH, FALLBACK_WIDTH]) {
+    for (const width of PNG_WIDTHS) {
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = Math.round((vb.h * width) / vb.w);
