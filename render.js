@@ -86,12 +86,12 @@
     const len = 5, spread = 0.45;
     const p1 = [tip[0] - len * Math.cos(a - spread), tip[1] - len * Math.sin(a - spread)];
     const p2 = [tip[0] - len * Math.cos(a + spread), tip[1] - len * Math.sin(a + spread)];
-    line([p1, tip, p2], { ...opts, cls: "arrow" });
+    line([p1, tip, p2], { ...opts, strokeLineDash: null, cls: "arrow" });
   }
 
   // ---- layers ----
   D.separators.forEach((y, i) =>
-    line([[40, y], [D.width, y]], { ...base, seed: seed("sep" + i), strokeWidth: 0.5, stroke: "#9a9a9a", strokeLineDash: [3, 3], cls: "sep" })
+    line([[10, y], [D.width, y]], { ...base, seed: seed("sep" + i), strokeWidth: 0.5, stroke: "#9a9a9a", strokeLineDash: [3, 3], cls: "sep" })
   );
   D.layers.forEach((l) => text(l.label, l.x, l.y, 20, { anchor: "start", cls: "t-layer" }));
 
@@ -109,8 +109,9 @@
     const kind = n.kind || "box";
     const s = seed(n.id);
     if (kind === "plain") {
-      n.w = n.w || n.label.length * (n.size || 10) * 0.55;
-      n.h = n.h || (n.size || 10) * 1.4;
+      const ls = n.label.split("\n");
+      n.w = n.w || Math.max(...ls.map((l) => l.length)) * (n.size || 10) * 0.55;
+      n.h = n.h || ls.length * (n.size || 10) * 1.2 + 2;
       text(n.label, n.x, n.y, n.size || 10, { cls: "t-plain" });
       return;
     }
@@ -120,7 +121,7 @@
     roundRect(x, y, n.w, n.h, 4, opts, kind === "dashed" ? "none" : "#fff");
 
     if (n.sub) {
-      const subSize = 4;
+      const subSize = n.subSize || 4;
       const subLines = n.sub.split("\n").length;
       const sh = subLines * subSize * 1.2 + 4;
       const sy = y + n.h - sh - 3;
@@ -190,6 +191,24 @@
     if (arrow === "end" || arrow === "both") arrowHead(pts[pts.length - 1], pts[pts.length - 2], opts);
     if (arrow === "start" || arrow === "both") arrowHead(pts[0], pts[1], opts);
   });
+
+  // ---- legend ----
+  if (D.legend) {
+    const L = D.legend, rowH = 22, pad = 10;
+    const h = pad * 2 + 14 + L.items.length * rowH;
+    roundRect(L.x, L.y, L.w, h, 6, { ...base, strokeWidth: 0.6, cls: "box" }, "#fff");
+    text("Legend", L.x + pad, L.y + pad + 4, 9, { anchor: "start", cls: "t-box" });
+    L.items.forEach((it, i) => {
+      const y = L.y + pad + 24 + i * rowH;
+      const a = [L.x + pad, y], b = [L.x + pad + 44, y];
+      const opts = { ...base, strokeWidth: 0.8, cls: "edge" };
+      if (it.dashed) opts.strokeLineDash = [3, 3];
+      line([a, b], opts);
+      if (it.arrow === "end" || it.arrow === "both") arrowHead(b, a, opts);
+      if (it.arrow === "both") arrowHead(a, b, opts);
+      text(it.label, L.x + pad + 54, y, 6.5, { anchor: "start", cls: "t-plain" });
+    });
+  }
 
   // ---- pan & zoom ----
   let vb = { x: 0, y: -20, w: D.width + 40, h: D.height + 40 };
@@ -263,7 +282,7 @@
     const label = btn.textContent;
     btn.textContent = "Exporting…";
     try {
-      const vb = { x: 20, y: 0, w: D.width - 10, h: D.height };
+      const vb = { x: 0, y: 0, w: D.width, h: D.height };
       const clone = document.getElementById("diagram").cloneNode(true);
       clone.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
       clone.setAttribute("width", vb.w * SCALE);
