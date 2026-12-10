@@ -26,6 +26,14 @@
       font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
     }
     #toolbar button:hover { background: #f3f3f3; }
+    #last-commit {
+      position: fixed; right: 12px; bottom: 10px; font: 12px system-ui, sans-serif; color: #777;
+      background: rgba(255, 255, 255, 0.85); padding: 3px 8px; border-radius: 6px; text-decoration: none;
+    }
+    #last-commit:hover { color: #222; }
+    #last-commit[hidden] { display: none; }
+    body.dark #last-commit { color: #8a9094; background: rgba(11, 12, 12, 0.85); }
+    body.dark #last-commit:hover { color: #dcf35b; }
     body.dark { background: #0b0c0c; }
     body.dark #toolbar { color: #8a9094; }
     body.dark #toolbar button { background: #141616; color: #dcf35b; border-color: #dcf35b; }
@@ -41,7 +49,25 @@
     <button id="download" type="button">Download PNG</button>
     <button id="download-svg" type="button">Download SVG</button>
   </div>
+  <!-- Outside the SVG on purpose: not included in PNG / SVG exports. -->
+  <a id="last-commit" hidden target="_blank" rel="noopener"></a>
   <script src="diagram.js"></script>
+  <script>
+    // Date and time of the latest commit on main (what GitHub Pages is serving).
+    fetch("https://api.github.com/repos/SwEnt-FestivAR/architecture-diagram/commits/main")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((c) => {
+        const d = new Date(c.commit.committer.date);
+        const el = document.getElementById("last-commit");
+        el.textContent = "Last commit: " + d.toLocaleString(undefined, {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+        });
+        el.title = c.commit.message.split("\n")[0] + " (" + c.sha.slice(0, 7) + ")";
+        el.href = c.html_url;
+        el.hidden = false;
+      })
+      .catch(() => {});
+  </script>
   <script>
     // Wait for the hand-drawn font before measuring/rendering.
     Promise.race([
