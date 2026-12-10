@@ -16,11 +16,24 @@
       font-display: block;
     }
     html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
-    #diagram { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; user-select: none; }
+    #diagram { display: block; width: 100vw; height: 100vh; height: 100dvh; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
     #diagram.dragging { cursor: grabbing; }
     #toolbar {
-      position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center;
+      position: fixed; top: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end;
+      gap: 8px; align-items: center; max-width: calc(100vw - 24px);
       font: 13px system-ui, sans-serif; color: #555;
+    }
+    #toolbar .zoom { min-width: 34px; font-weight: 600; }
+    .hint-touch { display: none; }
+    /* Phones / touch screens: bigger tap targets, touch-specific hint */
+    @media (pointer: coarse) {
+      .hint-mouse { display: none; }
+      .hint-touch { display: inline; }
+      #toolbar { top: 8px; right: 8px; gap: 6px; font-size: 14px; }
+      #toolbar button { padding: 8px 12px; }
+    }
+    @media (max-width: 600px) {
+      #toolbar span { width: 100%; text-align: right; }
     }
     #toolbar button {
       font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
@@ -43,7 +56,9 @@
 <body>
   <svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="toolbar">
-    <span>Scroll to zoom · drag to pan</span>
+    <span><span class="hint-mouse">Scroll to zoom · drag to pan</span><span class="hint-touch">Pinch to zoom · drag to pan</span></span>
+    <button id="zoom-out" class="zoom" type="button" aria-label="Zoom out">−</button>
+    <button id="zoom-in" class="zoom" type="button" aria-label="Zoom in">+</button>
     <button id="fit" type="button">Fit</button>
     <button id="theme" type="button">Dark mode</button>
     <button id="download" type="button">Download PNG</button>

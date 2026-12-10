@@ -229,29 +229,91 @@
     const r = svg.getBoundingClientRect();
     return [vb.x + ((cx - r.left) / r.width) * vb.w, vb.y + ((cy - r.top) / r.height) * vb.h];
   }
-  svg.addEventListener("wheel", (ev) => {
-    ev.preventDefault();
-    const [px, py] = toDiagram(ev.clientX, ev.clientY);
-    const k = Math.exp(ev.deltaY * 0.0015);
-    const nw = Math.min(Math.max(vb.w * k, 60), 8000);
+  const MIN_W = 40, MAX_W = 8000; // zoom limits, in diagram units visible across the screen
+  const clampW = (w) => Math.min(Math.max(w, MIN_W), MAX_W);
+
+  // Zoom by factor k (>1 = zoom out) keeping the diagram point under (clientX, clientY) fixed.
+  function zoomAt(clientX, clientY, k) {
+    const [px, py] = toDiagram(clientX, clientY);
+    const nw = clampW(vb.w * k);
     const f = nw / vb.w;
     vb = { x: px - (px - vb.x) * f, y: py - (py - vb.y) * f, w: nw, h: vb.h * f };
     apply();
+  }
+
+  svg.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    zoomAt(ev.clientX, ev.clientY, Math.exp(ev.deltaY * 0.0015));
   }, { passive: false });
 
-  let drag = null;
-  svg.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, vb: { ...vb } }; svg.setPointerCapture(ev.pointerId); svg.classList.add("dragging"); });
-  svg.addEventListener("pointermove", (ev) => {
-    if (!drag) return;
+  // Pointer handling: one pointer pans, two pointers (touch) pinch-zoom and pan together.
+  const pointers = new Map();
+  let gesture = null;
+
+  function startGesture() {
+    const pts = [...pointers.values()];
     const r = svg.getBoundingClientRect();
-    vb.x = drag.vb.x - ((ev.clientX - drag.x) / r.width) * vb.w;
-    vb.y = drag.vb.y - ((ev.clientY - drag.y) / r.height) * vb.h;
+    if (pts.length === 1) {
+      gesture = { type: "pan", x: pts[0].x, y: pts[0].y, vb: { ...vb } };
+    } else if (pts.length >= 2) {
+      const [a, b] = pts;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      gesture = {
+        type: "pinch",
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        vb: { ...vb },
+        anchor: toDiagram(mid.x, mid.y), // diagram point that stays under the fingers
+        rect: r,
+      };
+    } else {
+      gesture = null;
+    }
+    svg.classList.toggle("dragging", !!gesture);
+  }
+
+  svg.addEventListener("pointerdown", (ev) => {
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    startGesture();
+    try { svg.setPointerCapture(ev.pointerId); } catch (_) { /* capture is optional */ }
+  });
+
+  svg.addEventListener("pointermove", (ev) => {
+    if (!pointers.has(ev.pointerId)) return;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (!gesture) return;
+    const r = svg.getBoundingClientRect();
+    if (gesture.type === "pan") {
+      const p = pointers.get(ev.pointerId);
+      vb.x = gesture.vb.x - ((p.x - gesture.x) / r.width) * vb.w;
+      vb.y = gesture.vb.y - ((p.y - gesture.y) / r.height) * vb.h;
+    } else {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const nw = clampW((gesture.vb.w * gesture.dist) / dist);
+      const nh = (gesture.vb.h * nw) / gesture.vb.w;
+      vb = {
+        w: nw,
+        h: nh,
+        x: gesture.anchor[0] - ((mid.x - r.left) / r.width) * nw,
+        y: gesture.anchor[1] - ((mid.y - r.top) / r.height) * nh,
+      };
+    }
     apply();
   });
-  const end = () => { drag = null; svg.classList.remove("dragging"); };
+
+  const end = (ev) => {
+    pointers.delete(ev.pointerId);
+    startGesture(); // continue panning with the remaining finger, if any
+  };
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   document.getElementById("fit").addEventListener("click", fit);
+
+  // +/- buttons zoom around the centre of the screen.
+  const centre = () => { const r = svg.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  document.getElementById("zoom-in").addEventListener("click", () => zoomAt(...centre(), 1 / 1.6));
+  document.getElementById("zoom-out").addEventListener("click", () => zoomAt(...centre(), 1.6));
 
   // ---- theme toggle ----
   const themeBtn = document.getElementById("theme");
