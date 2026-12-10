@@ -269,7 +269,8 @@
 (function () {
   const D = window.DIAGRAM;
   const FONT_URL = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2";
-  const TARGET_WIDTH = 7680; // 8K export width in pixels
+  const TARGET_WIDTH = 15360; // 16K export width in pixels
+  const FALLBACK_WIDTH = 7680; // 8K, for browsers with smaller canvas limits
   const btn = document.getElementById("download");
 
   async function fontDataUrl() {
@@ -299,21 +300,27 @@
       // Give the embedded font a moment to apply before rasterising.
       await new Promise((r) => setTimeout(r, 100));
 
-      const canvas = document.createElement("canvas");
-      canvas.width = TARGET_WIDTH;
-      canvas.height = Math.round(vb.h * SCALE);
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = clone.classList.contains("dark") ? "#0b0c0c" : "#fff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // Try 16K first; fall back to 8K if the browser can't allocate a canvas that big.
+      let blob = null;
+      for (const width of [TARGET_WIDTH, FALLBACK_WIDTH]) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = Math.round((vb.h * width) / vb.w);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) continue;
+        ctx.fillStyle = clone.classList.contains("dark") ? "#0b0c0c" : "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        if (blob) break;
+      }
+      if (!blob) throw new Error("the browser could not create the image");
 
-      canvas.toBlob((blob) => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "festivar-architecture.png";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      }, "image/png");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "festivar-architecture.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch (err) {
       console.error(err);
       alert("PNG export failed: " + err.message);
