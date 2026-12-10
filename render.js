@@ -1,0 +1,205 @@
+// Renders window.DIAGRAM into the #diagram SVG with a hand-drawn (Excalidraw-like) look.
+(function () {
+  const D = window.DIAGRAM;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("diagram");
+  const root = document.createElementNS(NS, "g");
+  svg.appendChild(root);
+  const rc = rough.svg(svg);
+
+  const INK = "#1e1e1e";
+  const FONT = "Excalifont, Virgil, 'Comic Sans MS', cursive";
+
+  // Deterministic seed per element so the sketch looks the same on every load.
+  function seed(str) {
+    let h = 2166136261;
+    for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return (h >>> 0) % 2147483647 || 1;
+  }
+  const base = { stroke: INK, roughness: 0.9, bowing: 0.8, strokeWidth: 0.8 };
+
+  function text(str, x, y, size, opts = {}) {
+    const lines = String(str).split("\n");
+    const lh = size * 1.2;
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", x);
+    t.setAttribute("font-family", FONT);
+    t.setAttribute("font-size", size);
+    t.setAttribute("fill", INK);
+    t.setAttribute("text-anchor", opts.anchor || "middle");
+    const y0 = opts.top ? y : y - ((lines.length - 1) * lh) / 2;
+    t.setAttribute("y", y0);
+    t.setAttribute("dominant-baseline", opts.top ? "hanging" : "central");
+    lines.forEach((l, i) => {
+      const s = document.createElementNS(NS, "tspan");
+      s.setAttribute("x", x);
+      if (i > 0) s.setAttribute("dy", lh);
+      s.textContent = l;
+      t.appendChild(s);
+    });
+    root.appendChild(t);
+  }
+
+  function roundRect(x, y, w, h, r, opts) {
+    r = Math.min(r, w / 2, h / 2);
+    const p = `M${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} L${x + r},${y + h} Q${x},${y + h} ${x},${y + h - r} L${x},${y + r} Q${x},${y} ${x + r},${y} Z`;
+    root.appendChild(rc.path(p, opts));
+  }
+
+  function line(points, opts) {
+    root.appendChild(rc.linearPath(points, opts));
+  }
+
+  function arrowHead(tip, from, opts) {
+    const a = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
+    const len = 5, spread = 0.45;
+    const p1 = [tip[0] - len * Math.cos(a - spread), tip[1] - len * Math.sin(a - spread)];
+    const p2 = [tip[0] - len * Math.cos(a + spread), tip[1] - len * Math.sin(a + spread)];
+    line([p1, tip, p2], { ...opts, roughness: 0.4 });
+  }
+
+  // ---- layers ----
+  D.separators.forEach((y, i) =>
+    line([[40, y], [D.width, y]], { ...base, seed: seed("sep" + i), strokeWidth: 0.5, stroke: "#9a9a9a", strokeLineDash: [3, 3], roughness: 0.4 })
+  );
+  D.layers.forEach((l) => text(l.label, l.x, l.y, 20, { anchor: "start" }));
+
+  // ---- groups ----
+  D.groups.forEach((g, i) => {
+    const s = seed("group" + i + g.label);
+    roundRect(g.x1, g.y1, g.x2 - g.x1, g.y2 - g.y1, 6, { ...base, seed: s, strokeWidth: 0.5, stroke: "#7a7a7a", strokeLineDash: [3, 3] });
+    if (g.label) text(g.label, g.x1 + 2, g.y1 - 9, 7, { anchor: "start" });
+  });
+
+  // ---- nodes ----
+  const byId = {};
+  D.nodes.forEach((n) => {
+    byId[n.id] = n;
+    const kind = n.kind || "box";
+    const s = seed(n.id);
+    if (kind === "plain") {
+      n.w = n.w || n.label.length * (n.size || 10) * 0.55;
+      n.h = n.h || (n.size || 10) * 1.4;
+      text(n.label, n.x, n.y, n.size || 10);
+      return;
+    }
+    const x = n.x - n.w / 2, y = n.y - n.h / 2;
+    const opts = { ...base, seed: s };
+    if (kind === "dashed") Object.assign(opts, { strokeLineDash: [3, 3], stroke: "#7a7a7a", strokeWidth: 0.6 });
+    roundRect(x, y, n.w, n.h, 4, opts);
+
+    if (n.sub) {
+      const subSize = 4;
+      const subLines = n.sub.split("\n").length;
+      const sh = subLines * subSize * 1.2 + 4;
+      const sy = y + n.h - sh - 3;
+      roundRect(x + 3, sy, n.w - 6, sh, 2, { ...base, seed: s + 1, strokeWidth: 0.4, stroke: "#8a8a8a", strokeLineDash: [2, 2], roughness: 0.5 });
+      text(n.sub, n.x, sy + sh / 2, subSize);
+      const size = n.size || (n.h > 40 ? 9 : 6);
+      text(n.label, n.x, y + (sy - y) / 2 + 1, size);
+    } else {
+      const size = n.size || (n.w > 45 ? 5 : 5.2);
+      text(n.label, n.x, n.y + (n.labelDy || 0), size);
+    }
+  });
+
+  // ---- edges ----
+  function rect(n) {
+    return { x1: n.x - n.w / 2, y1: n.y - n.h / 2, x2: n.x + n.w / 2, y2: n.y + n.h / 2 };
+  }
+
+  // Resolve an endpoint. `toward` is the next point on the path, used for
+  // alignment with a fixed side or for border intersection when no side is given.
+  function resolve(ref, toward) {
+    if (Array.isArray(ref)) return ref;
+    const [id, side] = ref.split("@");
+    const n = byId[id];
+    if (!n) throw new Error("Unknown node: " + id);
+    const r = rect(n);
+    const clampX = (x) => (x > r.x1 + 3 && x < r.x2 - 3 ? x : n.x);
+    const clampY = (y) => (y > r.y1 + 3 && y < r.y2 - 3 ? y : n.y);
+    const t = toward || [n.x, n.y];
+    if (side === "top") return [clampX(t[0]), r.y1];
+    if (side === "bottom") return [clampX(t[0]), r.y2];
+    if (side === "left") return [r.x1, clampY(t[1])];
+    if (side === "right") return [r.x2, clampY(t[1])];
+    // auto: intersect centre->toward with the rectangle border
+    const dx = t[0] - n.x, dy = t[1] - n.y;
+    if (!dx && !dy) return [n.x, n.y];
+    const sx = dx ? n.w / 2 / Math.abs(dx) : Infinity;
+    const sy = dy ? n.h / 2 / Math.abs(dy) : Infinity;
+    const k = Math.min(sx, sy);
+    return [n.x + dx * k, n.y + dy * k];
+  }
+
+  function centerOf(ref) {
+    if (Array.isArray(ref)) return ref;
+    const n = byId[ref.split("@")[0]];
+    return [n.x, n.y];
+  }
+
+  D.edges.forEach((e, i) => {
+    const via = e.via || [];
+    // For side anchors, align with the other end when it is a single straight segment.
+    let fromToward = via[0] || centerOf(e.to);
+    let toToward = via[via.length - 1] || centerOf(e.from);
+    let a = resolve(e.from, fromToward);
+    let b = resolve(e.to, via.length ? toToward : a);
+    if (!via.length && !Array.isArray(e.from) && !e.from.includes("@")) a = resolve(e.from, b);
+    // Straight edge between two "@side" anchors: keep it vertical/horizontal when possible.
+    if (!via.length && typeof e.from === "string" && e.from.includes("@") && typeof e.to === "string" && e.to.includes("@")) {
+      b = resolve(e.to, a);
+    }
+    // Leave a small gap so arrowheads don't overlap borders.
+    const pts = [a, ...via, b];
+    const opts = { ...base, seed: seed("edge" + i), strokeWidth: 0.6, roughness: 0.6 };
+    if (e.dashed) opts.strokeLineDash = [3, 3];
+    line(pts, opts);
+    const arrow = e.arrow || "end";
+    if (arrow === "end" || arrow === "both") arrowHead(pts[pts.length - 1], pts[pts.length - 2], opts);
+    if (arrow === "start" || arrow === "both") arrowHead(pts[0], pts[1], opts);
+  });
+
+  // ---- pan & zoom ----
+  let vb = { x: 0, y: -20, w: D.width + 40, h: D.height + 40 };
+  function apply() { svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+  function fit() {
+    const r = svg.getBoundingClientRect();
+    const w = D.width + 40, h = D.height + 40;
+    const scale = Math.min(r.width / w, r.height / h);
+    vb = { w: r.width / scale, h: r.height / scale };
+    vb.x = (w - vb.w) / 2;
+    vb.y = -20 + (h - vb.h) / 2;
+    apply();
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  function toDiagram(cx, cy) {
+    const r = svg.getBoundingClientRect();
+    return [vb.x + ((cx - r.left) / r.width) * vb.w, vb.y + ((cy - r.top) / r.height) * vb.h];
+  }
+  svg.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    const [px, py] = toDiagram(ev.clientX, ev.clientY);
+    const k = Math.exp(ev.deltaY * 0.0015);
+    const nw = Math.min(Math.max(vb.w * k, 60), 8000);
+    const f = nw / vb.w;
+    vb = { x: px - (px - vb.x) * f, y: py - (py - vb.y) * f, w: nw, h: vb.h * f };
+    apply();
+  }, { passive: false });
+
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, vb: { ...vb } }; svg.setPointerCapture(ev.pointerId); svg.classList.add("dragging"); });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    const r = svg.getBoundingClientRect();
+    vb.x = drag.vb.x - ((ev.clientX - drag.x) / r.width) * vb.w;
+    vb.y = drag.vb.y - ((ev.clientY - drag.y) / r.height) * vb.h;
+    apply();
+  });
+  const end = () => { drag = null; svg.classList.remove("dragging"); };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+  document.getElementById("fit").addEventListener("click", fit);
+})();

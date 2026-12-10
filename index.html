@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FestivAR — Architecture Diagram</title>
+  <style>
+    @font-face {
+      font-family: "Excalifont";
+      src: url("https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2") format("woff2");
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Virgil";
+      src: url("https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/excalidraw-assets/Virgil.woff2") format("woff2");
+      font-display: block;
+    }
+    html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+    #diagram { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; user-select: none; }
+    #diagram.dragging { cursor: grabbing; }
+    #toolbar {
+      position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center;
+      font: 13px system-ui, sans-serif; color: #555;
+    }
+    #toolbar button {
+      font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
+    }
+    #toolbar button:hover { background: #f3f3f3; }
+  </style>
+</head>
+<body>
+  <svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="toolbar">
+    <span>Scroll to zoom · drag to pan</span>
+    <button id="fit" type="button">Fit</button>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+  <script src="diagram.js"></script>
+  <script>
+    // Wait for the hand-drawn font before measuring/rendering.
+    Promise.race([
+      Promise.all([document.fonts.load('12px "Excalifont"'), document.fonts.load('12px "Virgil"')]),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]).then(() => {
+      const s = document.createElement("script");
+      s.src = "render.js";
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>
