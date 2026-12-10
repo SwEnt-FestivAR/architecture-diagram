@@ -265,68 +265,93 @@
   themeBtn.addEventListener("click", () => setTheme(!svg.classList.contains("dark")));
 })();
 
-// ---- PNG export ----
+// ---- PNG / SVG export ----
 (function () {
   const D = window.DIAGRAM;
+  const NS = "http://www.w3.org/2000/svg";
   const FONT_URL = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2";
-  const TARGET_WIDTH = 15360; // 16K export width in pixels
+  const TARGET_WIDTH = 15360; // 16K PNG width in pixels
   const FALLBACK_WIDTH = 7680; // 8K, for browsers with smaller canvas limits
-  const btn = document.getElementById("download");
 
   async function fontDataUrl() {
     const blob = await (await fetch(FONT_URL)).blob();
     return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
   }
 
-  btn.addEventListener("click", async () => {
-    btn.disabled = true;
-    const label = btn.textContent;
-    btn.textContent = "Exporting…";
-    try {
-      const vb = { x: 0, y: 0, w: D.width, h: D.height };
-      const SCALE = TARGET_WIDTH / vb.w;
-      const clone = document.getElementById("diagram").cloneNode(true);
-      clone.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-      clone.setAttribute("width", vb.w * SCALE);
-      clone.setAttribute("height", vb.h * SCALE);
-      // Embed the font so text keeps the hand-written look inside the image.
-      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-      style.textContent = `@font-face { font-family: "Excalifont"; src: url(${await fontDataUrl()}) format("woff2"); }`;
-      clone.insertBefore(style, clone.firstChild);
+  // Standalone copy of the whole diagram: full canvas, theme background, embedded font.
+  async function buildSvg(pixelWidth) {
+    const vb = { x: 0, y: 0, w: D.width, h: D.height };
+    const clone = document.getElementById("diagram").cloneNode(true);
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    clone.setAttribute("width", pixelWidth);
+    clone.setAttribute("height", Math.round((vb.h * pixelWidth) / vb.w));
+    clone.removeAttribute("style");
+    clone.classList.remove("dragging");
 
-      const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
-      const img = new Image();
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
-      // Give the embedded font a moment to apply before rasterising.
-      await new Promise((r) => setTimeout(r, 100));
+    const bg = document.createElementNS(NS, "rect");
+    Object.entries({ x: vb.x, y: vb.y, width: vb.w, height: vb.h, fill: clone.classList.contains("dark") ? "#0b0c0c" : "#fff" })
+      .forEach(([k, v]) => bg.setAttribute(k, v));
+    clone.insertBefore(bg, clone.firstChild);
 
-      // Try 16K first; fall back to 8K if the browser can't allocate a canvas that big.
-      let blob = null;
-      for (const width of [TARGET_WIDTH, FALLBACK_WIDTH]) {
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = Math.round((vb.h * width) / vb.w);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) continue;
-        ctx.fillStyle = clone.classList.contains("dark") ? "#0b0c0c" : "#fff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-        if (blob) break;
+    // Embed the font so text keeps the hand-written look anywhere the file is opened.
+    const style = document.createElementNS(NS, "style");
+    style.textContent = `@font-face { font-family: "Excalifont"; src: url(${await fontDataUrl()}) format("woff2"); }`;
+    clone.insertBefore(style, clone.firstChild);
+    return { svg: new XMLSerializer().serializeToString(clone), vb };
+  }
+
+  function save(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function onClick(id, kind, run) {
+    const btn = document.getElementById(id);
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const label = btn.textContent;
+      btn.textContent = "Exporting…";
+      try {
+        await run();
+      } catch (err) {
+        console.error(err);
+        alert(kind + " export failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
       }
-      if (!blob) throw new Error("the browser could not create the image");
+    });
+  }
 
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "festivar-architecture.png";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    } catch (err) {
-      console.error(err);
-      alert("PNG export failed: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = label;
+  onClick("download-svg", "SVG", async () => {
+    const { svg } = await buildSvg(D.width);
+    save(new Blob([svg], { type: "image/svg+xml" }), "festivar-architecture.svg");
+  });
+
+  onClick("download", "PNG", async () => {
+    const { svg, vb } = await buildSvg(TARGET_WIDTH);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+    // Give the embedded font a moment to apply before rasterising.
+    await new Promise((r) => setTimeout(r, 100));
+
+    // Try 16K first; fall back to 8K if the browser can't allocate a canvas that big.
+    let blob = null;
+    for (const width of [TARGET_WIDTH, FALLBACK_WIDTH]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = Math.round((vb.h * width) / vb.w);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) continue;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      if (blob) break;
     }
+    if (!blob) throw new Error("the browser could not create the image");
+    save(blob, "festivar-architecture.png");
   });
 })();
