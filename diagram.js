@@ -208,14 +208,14 @@
     // Navigation
     topBus("eventMapScreen", 8, BUS.nav, "arEntryScreen"),
     dash("arEntryScreen@right", "arScreen@left"),
-    // Offline UI
+    // Offline UI (OnlineOnly / EditDeleteMenu arrows point from the screen to the component it uses)
     ...["login", "signup", "forgot", "joinEvent", "eventsOverview", "eventDetails", "announcementFeed", "announcementDetails"]
       .map((p) => topBus("localIsOnline", 0, BUS.localIsOnline, p + "Screen", -7)),
     topBus("localIsOnline", 0, BUS.localIsOnline, "voiceUI", 0),
     topBus("localIsOnline", 0, BUS.localIsOnline, "editDeleteMenu", -10),
     ...["login", "signup", "forgot", "joinEvent", "eventsOverview", "announcementDetails", "createAnnouncement", "editAnnouncement"]
-      .map((p) => topBus("onlineOnly", 0, BUS.onlineOnly, p + "Screen", 7)),
-    ...["eventDetails", "taskDetails", "chatDetails"].map((p) => topBus("editDeleteMenu", 10, BUS.editDelete, p + "Screen", 10)),
+      .map((p) => ({ ...topBus("onlineOnly", 0, BUS.onlineOnly, p + "Screen", 7), arrow: "start" })),
+    ...["eventDetails", "taskDetails", "chatDetails"].map((p) => ({ ...topBus("editDeleteMenu", 10, BUS.editDelete, p + "Screen", 10), arrow: "start" })),
 
     // ---- E. App startup wiring (dashed) ----
     dash([245, bottom("appStartup")], [300, top("pendingSync")], [[245, 436], [300, 436]]),
