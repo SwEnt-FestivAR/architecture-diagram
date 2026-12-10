@@ -6,6 +6,23 @@
   const root = document.createElementNS(NS, "g");
   svg.appendChild(root);
 
+  // Theme styles live inside the SVG so the PNG export carries them too.
+  // CSS rules override the light-mode presentation attributes set below.
+  const themeStyle = document.createElementNS(NS, "style");
+  themeStyle.textContent = `
+    svg.dark .edge, svg.dark .arrow { stroke: #c9cdd1; }
+    svg.dark .sep { stroke: #34393c; }
+    svg.dark .grp { stroke: #4a5054; }
+    svg.dark .box { stroke: #dcf35b; fill: #121414; stroke-width: 1.1; }
+    svg.dark .dbox { stroke: #dcf35b; stroke-opacity: 0.6; }
+    svg.dark .sub { stroke: #dcf35b; stroke-opacity: 0.45; }
+    svg.dark .t-box, svg.dark .t-sub { fill: #dcf35b; }
+    svg.dark .t-sub { fill-opacity: 0.8; }
+    svg.dark .t-layer, svg.dark .t-plain { fill: #f1f1f1; }
+    svg.dark .t-group { fill: #9aa0a6; }
+  `;
+  svg.insertBefore(themeStyle, root);
+
   const INK = "#1e1e1e";
   const FONT = "Excalifont, Virgil, 'Comic Sans MS', cursive";
 
@@ -26,6 +43,7 @@
     t.setAttribute("font-size", size);
     t.setAttribute("fill", INK);
     t.setAttribute("text-anchor", opts.anchor || "middle");
+    if (opts.cls) t.setAttribute("class", opts.cls);
     const y0 = opts.top ? y : y - ((lines.length - 1) * lh) / 2;
     t.setAttribute("y", y0);
     t.setAttribute("dominant-baseline", opts.top ? "hanging" : "central");
@@ -47,6 +65,7 @@
     el.setAttribute("stroke-linejoin", "round");
     el.setAttribute("stroke-linecap", "round");
     if (opts.strokeLineDash) el.setAttribute("stroke-dasharray", opts.strokeLineDash.join(" "));
+    if (opts.cls) el.setAttribute("class", opts.cls);
     root.appendChild(el);
   }
 
@@ -67,20 +86,20 @@
     const len = 5, spread = 0.45;
     const p1 = [tip[0] - len * Math.cos(a - spread), tip[1] - len * Math.sin(a - spread)];
     const p2 = [tip[0] - len * Math.cos(a + spread), tip[1] - len * Math.sin(a + spread)];
-    line([p1, tip, p2], { ...opts, roughness: 0.4 });
+    line([p1, tip, p2], { ...opts, cls: "arrow" });
   }
 
   // ---- layers ----
   D.separators.forEach((y, i) =>
-    line([[40, y], [D.width, y]], { ...base, seed: seed("sep" + i), strokeWidth: 0.5, stroke: "#9a9a9a", strokeLineDash: [3, 3], roughness: 0.4 })
+    line([[40, y], [D.width, y]], { ...base, seed: seed("sep" + i), strokeWidth: 0.5, stroke: "#9a9a9a", strokeLineDash: [3, 3], cls: "sep" })
   );
-  D.layers.forEach((l) => text(l.label, l.x, l.y, 20, { anchor: "start" }));
+  D.layers.forEach((l) => text(l.label, l.x, l.y, 20, { anchor: "start", cls: "t-layer" }));
 
   // ---- groups ----
   D.groups.forEach((g, i) => {
     const s = seed("group" + i + g.label);
-    roundRect(g.x1, g.y1, g.x2 - g.x1, g.y2 - g.y1, 6, { ...base, seed: s, strokeWidth: 0.5, stroke: "#7a7a7a", strokeLineDash: [3, 3] });
-    if (g.label) text(g.label, g.x1 + 2, g.y1 - 9, 7, { anchor: "start" });
+    roundRect(g.x1, g.y1, g.x2 - g.x1, g.y2 - g.y1, 6, { ...base, seed: s, strokeWidth: 0.5, stroke: "#7a7a7a", strokeLineDash: [3, 3], cls: "grp" });
+    if (g.label) text(g.label, g.x1 + 2, g.y1 - 9, 7, { anchor: "start", cls: "t-group" });
   });
 
   // ---- nodes ----
@@ -92,26 +111,26 @@
     if (kind === "plain") {
       n.w = n.w || n.label.length * (n.size || 10) * 0.55;
       n.h = n.h || (n.size || 10) * 1.4;
-      text(n.label, n.x, n.y, n.size || 10);
+      text(n.label, n.x, n.y, n.size || 10, { cls: "t-plain" });
       return;
     }
     const x = n.x - n.w / 2, y = n.y - n.h / 2;
-    const opts = { ...base, seed: s };
-    if (kind === "dashed") Object.assign(opts, { strokeLineDash: [3, 3], stroke: "#7a7a7a", strokeWidth: 0.6 });
-    roundRect(x, y, n.w, n.h, 4, opts);
+    const opts = { ...base, seed: s, cls: "box" };
+    if (kind === "dashed") Object.assign(opts, { strokeLineDash: [3, 3], stroke: "#7a7a7a", strokeWidth: 0.6, cls: "dbox" });
+    roundRect(x, y, n.w, n.h, 4, opts, kind === "dashed" ? "none" : "#fff");
 
     if (n.sub) {
       const subSize = 4;
       const subLines = n.sub.split("\n").length;
       const sh = subLines * subSize * 1.2 + 4;
       const sy = y + n.h - sh - 3;
-      roundRect(x + 3, sy, n.w - 6, sh, 2, { ...base, seed: s + 1, strokeWidth: 0.4, stroke: "#8a8a8a", strokeLineDash: [2, 2], roughness: 0.5 });
-      text(n.sub, n.x, sy + sh / 2, subSize);
+      roundRect(x + 3, sy, n.w - 6, sh, 2, { ...base, seed: s + 1, strokeWidth: 0.4, stroke: "#8a8a8a", strokeLineDash: [2, 2], cls: "sub" });
+      text(n.sub, n.x, sy + sh / 2, subSize, { cls: "t-sub" });
       const size = n.size || (n.h > 40 ? 9 : 6);
-      text(n.label, n.x, y + (sy - y) / 2 + 1, size);
+      text(n.label, n.x, y + (sy - y) / 2 + 1, size, { cls: "t-box" });
     } else {
       const size = n.size || (n.w > 45 ? 5 : 5.2);
-      text(n.label, n.x, n.y + (n.labelDy || 0), size);
+      text(n.label, n.x, n.y + (n.labelDy || 0), size, { cls: "t-box" });
     }
   });
 
@@ -164,7 +183,7 @@
     }
     // Leave a small gap so arrowheads don't overlap borders.
     const pts = [a, ...via, b];
-    const opts = { ...base, seed: seed("edge" + i), strokeWidth: 0.6, roughness: 0.6 };
+    const opts = { ...base, seed: seed("edge" + i), strokeWidth: 0.6, cls: "edge" };
     if (e.dashed) opts.strokeLineDash = [3, 3];
     line(pts, opts);
     const arrow = e.arrow || "end";
@@ -214,6 +233,17 @@
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   document.getElementById("fit").addEventListener("click", fit);
+
+  // ---- theme toggle ----
+  const themeBtn = document.getElementById("theme");
+  function setTheme(dark) {
+    document.body.classList.toggle("dark", dark);
+    svg.classList.toggle("dark", dark);
+    themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }
+  setTheme(localStorage.getItem("theme") === "dark");
+  themeBtn.addEventListener("click", () => setTheme(!svg.classList.contains("dark")));
 })();
 
 // ---- PNG export ----
@@ -253,7 +283,7 @@
       canvas.width = vb.w * SCALE;
       canvas.height = vb.h * SCALE;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = clone.classList.contains("dark") ? "#0b0c0c" : "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 

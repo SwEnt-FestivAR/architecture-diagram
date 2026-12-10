@@ -26,6 +26,10 @@
       font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
     }
     #toolbar button:hover { background: #f3f3f3; }
+    body.dark { background: #0b0c0c; }
+    body.dark #toolbar { color: #8a9094; }
+    body.dark #toolbar button { background: #141616; color: #dcf35b; border-color: #dcf35b; }
+    body.dark #toolbar button:hover { background: #1d2020; }
   </style>
 </head>
 <body>
@@ -33,6 +37,7 @@
   <div id="toolbar">
     <span>Scroll to zoom · drag to pan</span>
     <button id="fit" type="button">Fit</button>
+    <button id="theme" type="button">Dark mode</button>
     <button id="download" type="button">Download PNG</button>
   </div>
   <script src="diagram.js"></script>
