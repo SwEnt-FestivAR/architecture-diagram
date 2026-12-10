@@ -1,11 +1,10 @@
-// Renders window.DIAGRAM into the #diagram SVG with a hand-drawn (Excalidraw-like) look.
+// Renders window.DIAGRAM into the #diagram SVG with a hand-written font and clean rounded boxes.
 (function () {
   const D = window.DIAGRAM;
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("diagram");
   const root = document.createElementNS(NS, "g");
   svg.appendChild(root);
-  const rc = rough.svg(svg);
 
   const INK = "#1e1e1e";
   const FONT = "Excalifont, Virgil, 'Comic Sans MS', cursive";
@@ -40,14 +39,27 @@
     root.appendChild(t);
   }
 
-  function roundRect(x, y, w, h, r, opts) {
-    r = Math.min(r, w / 2, h / 2);
-    const p = `M${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} L${x + r},${y + h} Q${x},${y + h} ${x},${y + h - r} L${x},${y + r} Q${x},${y} ${x + r},${y} Z`;
-    root.appendChild(rc.path(p, opts));
+  // Clean (non-sketchy) shapes: plain SVG with rounded corners.
+  function style(el, opts, fill) {
+    el.setAttribute("fill", fill || "none");
+    el.setAttribute("stroke", opts.stroke || INK);
+    el.setAttribute("stroke-width", opts.strokeWidth || 1);
+    el.setAttribute("stroke-linejoin", "round");
+    el.setAttribute("stroke-linecap", "round");
+    if (opts.strokeLineDash) el.setAttribute("stroke-dasharray", opts.strokeLineDash.join(" "));
+    root.appendChild(el);
+  }
+
+  function roundRect(x, y, w, h, r, opts, fill) {
+    const el = document.createElementNS(NS, "rect");
+    Object.entries({ x, y, width: w, height: h, rx: Math.min(r, w / 2, h / 2) }).forEach(([k, v]) => el.setAttribute(k, v));
+    style(el, opts, fill);
   }
 
   function line(points, opts) {
-    root.appendChild(rc.linearPath(points, opts));
+    const el = document.createElementNS(NS, "polyline");
+    el.setAttribute("points", points.map((p) => p.join(",")).join(" "));
+    style(el, opts);
   }
 
   function arrowHead(tip, from, opts) {
