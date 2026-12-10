@@ -269,7 +269,7 @@
 (function () {
   const D = window.DIAGRAM;
   const FONT_URL = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2";
-  const SCALE = 3; // output resolution multiplier
+  const TARGET_WIDTH = 7680; // 8K export width in pixels
   const btn = document.getElementById("download");
 
   async function fontDataUrl() {
@@ -283,6 +283,7 @@
     btn.textContent = "Exporting…";
     try {
       const vb = { x: 0, y: 0, w: D.width, h: D.height };
+      const SCALE = TARGET_WIDTH / vb.w;
       const clone = document.getElementById("diagram").cloneNode(true);
       clone.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
       clone.setAttribute("width", vb.w * SCALE);
@@ -299,8 +300,8 @@
       await new Promise((r) => setTimeout(r, 100));
 
       const canvas = document.createElement("canvas");
-      canvas.width = vb.w * SCALE;
-      canvas.height = vb.h * SCALE;
+      canvas.width = TARGET_WIDTH;
+      canvas.height = Math.round(vb.h * SCALE);
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = clone.classList.contains("dark") ? "#0b0c0c" : "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
