@@ -215,3 +215,61 @@
   svg.addEventListener("pointercancel", end);
   document.getElementById("fit").addEventListener("click", fit);
 })();
+
+// ---- PNG export ----
+(function () {
+  const D = window.DIAGRAM;
+  const FONT_URL = "https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2";
+  const SCALE = 3; // output resolution multiplier
+  const btn = document.getElementById("download");
+
+  async function fontDataUrl() {
+    const blob = await (await fetch(FONT_URL)).blob();
+    return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+  }
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = "Exporting…";
+    try {
+      const vb = { x: 20, y: 0, w: D.width - 10, h: D.height };
+      const clone = document.getElementById("diagram").cloneNode(true);
+      clone.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      clone.setAttribute("width", vb.w * SCALE);
+      clone.setAttribute("height", vb.h * SCALE);
+      // Embed the font so text keeps the hand-written look inside the image.
+      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      style.textContent = `@font-face { font-family: "Excalifont"; src: url(${await fontDataUrl()}) format("woff2"); }`;
+      clone.insertBefore(style, clone.firstChild);
+
+      const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
+      // Give the embedded font a moment to apply before rasterising.
+      await new Promise((r) => setTimeout(r, 100));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = vb.w * SCALE;
+      canvas.height = vb.h * SCALE;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "festivar-architecture.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, "image/png");
+    } catch (err) {
+      console.error(err);
+      alert("PNG export failed: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+})();
