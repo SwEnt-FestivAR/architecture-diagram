@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FestivAR — Architecture Diagram (previous version)</title>
+  <style>
+    @font-face {
+      font-family: "Excalifont";
+      src: url("https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.18.0/dist/prod/fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2") format("woff2");
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Virgil";
+      src: url("https://cdn.jsdelivr.net/npm/@excalidraw/excalidraw@0.17.6/dist/excalidraw-assets/Virgil.woff2") format("woff2");
+      font-display: block;
+    }
+    html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+    #diagram { display: block; width: 100vw; height: 100vh; height: 100dvh; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #diagram.dragging { cursor: grabbing; }
+    #toolbar {
+      position: fixed; top: 12px; right: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end;
+      gap: 8px; align-items: center; max-width: calc(100vw - 24px);
+      font: 13px system-ui, sans-serif; color: #555;
+    }
+    #toolbar .zoom { min-width: 34px; font-weight: 600; }
+    .hint-touch { display: none; }
+    /* Phones / touch screens: bigger tap targets, touch-specific hint */
+    @media (pointer: coarse) {
+      .hint-mouse { display: none; }
+      .hint-touch { display: inline; }
+      #toolbar { top: 8px; right: 8px; gap: 6px; font-size: 14px; }
+      #toolbar button, #toolbar .btn { padding: 8px 12px; }
+    }
+    @media (max-width: 600px) {
+      #toolbar span { width: 100%; text-align: right; }
+    }
+    #toolbar button {
+      font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer;
+    }
+    #toolbar button:hover { background: #f3f3f3; }
+    #toolbar .btn {
+      font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff;
+      color: #111; text-decoration: none; cursor: pointer;
+    }
+    #toolbar .btn:hover { background: #f3f3f3; }
+    #version-tag {
+      position: fixed; right: 12px; bottom: 10px; font: 600 12px system-ui, sans-serif; color: #b45309;
+      background: #fff7ed; border: 1px solid #fdba74; padding: 3px 8px; border-radius: 6px;
+    }
+    body.dark #version-tag { color: #dcf35b; background: #141616; border-color: #dcf35b; }
+    #last-commit {
+      position: fixed; right: 12px; bottom: 10px; font: 12px system-ui, sans-serif; color: #777;
+      background: rgba(255, 255, 255, 0.85); padding: 3px 8px; border-radius: 6px; text-decoration: none;
+    }
+    #last-commit:hover { color: #222; }
+    #last-commit[hidden] { display: none; }
+    body.dark #last-commit { color: #8a9094; background: rgba(11, 12, 12, 0.85); }
+    body.dark #last-commit:hover { color: #dcf35b; }
+    body.dark { background: #0b0c0c; }
+    body.dark #toolbar { color: #8a9094; }
+    body.dark #toolbar button { background: #141616; color: #dcf35b; border-color: #dcf35b; }
+    body.dark #toolbar button:hover { background: #1d2020; }
+    body.dark #toolbar .btn { background: #141616; color: #dcf35b; border-color: #dcf35b; }
+    body.dark #toolbar .btn:hover { background: #1d2020; }
+  </style>
+</head>
+<body>
+  <svg id="diagram" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="toolbar">
+    <span><span class="hint-mouse">Scroll to zoom · drag to pan</span><span class="hint-touch">Pinch to zoom · drag to pan</span></span>
+    <button id="zoom-out" class="zoom" type="button" aria-label="Zoom out">−</button>
+    <button id="zoom-in" class="zoom" type="button" aria-label="Zoom in">+</button>
+    <button id="fit" type="button">Fit</button>
+    <a class="btn version" href="../">← Current version</a>
+    <button id="theme" type="button">Dark mode</button>
+    <button id="download" type="button">Download PNG</button>
+    <button id="download-svg" type="button">Download SVG</button>
+  </div>
+  <div id="version-tag">Previous version</div>
+  <script src="diagram.js"></script>
+  <script>
+    // Wait for the hand-drawn font before measuring/rendering.
+    Promise.race([
+      Promise.all([document.fonts.load('12px "Excalifont"'), document.fonts.load('12px "Virgil"')]),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]).then(() => {
+      const s = document.createElement("script");
+      s.src = "../render.js";
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>

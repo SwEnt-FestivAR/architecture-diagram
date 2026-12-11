@@ -1,7 +1,8 @@
 // FestivAR architecture diagram — data only.
 // Edit this file to change what is drawn and what is connected to what.
+// (The previous version of the diagram is kept in previous/diagram.js.)
 //
-// Coordinates are in diagram units (the canvas is ~2480 x 720).
+// Coordinates are in diagram units (the canvas is ~2580 x 720).
 // Nodes:  { id, label, x, y, w, h, kind, sub, size, subSize }
 //   x, y      = centre of the box
 //   kind      = "box" (rounded, default) | "plain" (text only) | "dashed" (dashed box)
@@ -57,45 +58,47 @@
     ...pair("taskDetails", 938, "Task\nDetails\nScreen", "Task\nDetails\nViewModel"),
     ...pair("myTasks", 980, "My\nTasks\nScreen", "My\nTasks\nViewModel"),
     ...pair("taskMap", 1022, "Task\nMap\nScreen", "Task\nMap\nViewModel"),
+    ...pair("taskLocation", 1064, "Task\nLocation\nScreen", "Task\nLocation\nViewModel"),
     // VoiceNote
-    { id: "voiceUI", label: "VoiceNote UI", sub: "VoiceNoteSection · Player\nRecordBar", x: 1100, y: SY, w: 76, h: SH },
-    { id: "voiceController", label: "VoiceNoteController", x: 1100, y: VY, w: 60, h: 16 },
-    { id: "voiceServices", label: "VoiceNoteServices", x: 1100, y: 272, w: 70, h: 14 },
+    { id: "voiceUI", label: "VoiceNote UI", sub: "VoiceNoteSection · Player\nRecordBar", x: 1144, y: SY, w: 76, h: SH },
+    { id: "voiceController", label: "VoiceNoteController", x: 1144, y: VY, w: 60, h: 16 },
+    { id: "voiceServices", label: "VoiceNoteServices", x: 1144, y: 272, w: 70, h: 14 },
     // Announcements
-    ...pair("announcementFeed", 1188, "Announcement\nFeed\nScreen", "Announcement\nFeed\nViewModel", 44),
-    ...pair("announcementDetails", 1238, "Announcement\nDetails\nScreen", "Announcement\nDetails\nViewModel", 44),
-    ...pair("createAnnouncement", 1288, "Create\nAnnouncement\nScreen", "Create\nAnnouncement\nViewModel", 44),
-    ...pair("editAnnouncement", 1338, "Edit\nAnnouncement\nScreen", "Edit\nAnnouncement\nViewModel", 44),
+    ...pair("announcementFeed", 1232, "Announcement\nFeed\nScreen", "Announcement\nFeed\nViewModel", 44),
+    ...pair("announcementDetails", 1282, "Announcement\nDetails\nScreen", "Announcement\nDetails\nViewModel", 44),
+    ...pair("createAnnouncement", 1332, "Create\nAnnouncement\nScreen", "Create\nAnnouncement\nViewModel", 44),
+    ...pair("editAnnouncement", 1382, "Edit\nAnnouncement\nScreen", "Edit\nAnnouncement\nViewModel", 44),
     // Chats
-    ...pair("chatsOverview", 1404, "Chats\nOverview\nScreen", "Chats\nOverview\nViewModel", 40),
-    ...pair("chat", 1450, "Chat\nScreen", "Chat\nViewModel", 40),
-    ...pair("createChat", 1496, "Create\nChat\nScreen", "Create\nChat\nViewModel", 40),
-    ...pair("editChat", 1542, "Edit\nChat\nScreen", "Edit\nChat\nViewModel", 40),
-    ...pair("chatDetails", 1588, "Chat\nDetails\nScreen", "Chat\nDetails\nViewModel", 40),
-    ...pair("myChats", 1634, "My Chats\nScreen", "My Chats\nViewModel", 40),
+    ...pair("chatsOverview", 1448, "Chats\nOverview\nScreen", "Chats\nOverview\nViewModel", 40),
+    ...pair("chat", 1494, "Chat\nScreen", "Chat\nViewModel", 40),
+    ...pair("createChat", 1540, "Create\nChat\nScreen", "Create\nChat\nViewModel", 40),
+    ...pair("editChat", 1586, "Edit\nChat\nScreen", "Edit\nChat\nViewModel", 40),
+    ...pair("chatDetails", 1632, "Chat\nDetails\nScreen", "Chat\nDetails\nViewModel", 40),
+    ...pair("myChats", 1678, "My Chats\nScreen", "My Chats\nViewModel", 40),
     // AR
-    { id: "arEntryScreen", label: "ArEntry\nScreen", x: 1696, y: SY, w: 40, h: SH },
-    { id: "arScreen", label: "Ar\nScreen", x: 1746, y: SY, w: 40, h: SH },
-    { id: "arCamera", label: "ArCamera", x: 1796, y: SY, w: 40, h: SH },
-    { id: "arEntryVM", label: "ArEntry\nViewModel", x: 1696, y: VY, w: 40, h: SH },
-    { id: "arVM", label: "Ar\nViewModel", x: 1746, y: VY, w: 40, h: SH },
+    { id: "arEntryScreen", label: "ArEntry\nScreen", x: 1740, y: SY, w: 40, h: SH },
+    { id: "arScreen", label: "Ar\nScreen", x: 1790, y: SY, w: 40, h: SH },
+    { id: "arCamera", label: "ArCamera", x: 1840, y: SY, w: 40, h: SH },
+    { id: "arEntryVM", label: "ArEntry\nViewModel", x: 1740, y: VY, w: 40, h: SH },
+    { id: "arVM", label: "Ar\nViewModel", x: 1790, y: VY, w: 40, h: SH },
     // Map components (shared)
-    { id: "mapCard", label: "MapCard", x: 1866, y: SY, w: 44, h: SH },
-    { id: "fullScreenMap", label: "FullScreen\nMap", x: 1918, y: SY, w: 44, h: SH },
-    { id: "festivarMap", label: "FestivarMap", x: 1970, y: SY, w: 44, h: SH },
-    { id: "locationSearchField", label: "LocationSearch\nField", x: 2026, y: SY, w: 50, h: SH },
-    { id: "locationFormVM", label: "LocationForm\nViewModel", x: 1880, y: VY, w: 56, h: SH },
-    { id: "locationSearch", label: "LocationSearch", x: 2026, y: VY, w: 50, h: SH },
+    { id: "mapCard", label: "MapCard", x: 1904, y: SY, w: 44, h: SH },
+    { id: "fullScreenMap", label: "FullScreen\nMap", x: 1954, y: SY, w: 44, h: SH },
+    { id: "locationScreen", label: "Location\nScreen", x: 2010, y: SY, w: 44, h: SH },
+    { id: "festivarMap", label: "FestivarMap", x: 2066, y: SY, w: 44, h: SH },
+    { id: "locationSearchField", label: "LocationSearch\nField", x: 2124, y: SY, w: 50, h: SH },
+    { id: "locationFormVM", label: "LocationForm\nViewModel", x: 1920, y: VY, w: 56, h: SH },
+    { id: "locationSearch", label: "LocationSearch", x: 2124, y: VY, w: 50, h: SH },
     // Offline UI
-    { id: "localIsOnline", label: "LocalIsOnline\n(shared online\nstate)", x: 2104, y: SY, w: 48, h: SH },
-    { id: "onlineOnly", label: "OfflineBanner /\nOnlineOnly", x: 2160, y: SY, w: 50, h: SH },
-    { id: "editDeleteMenu", label: "EditDelete\nMenu", x: 2218, y: SY, w: 50, h: SH },
+    { id: "localIsOnline", label: "LocalIsOnline\n(shared online\nstate)", x: 2200, y: SY, w: 48, h: SH },
+    { id: "onlineOnly", label: "OfflineBanner /\nOnlineOnly", x: 2256, y: SY, w: 50, h: SH },
+    { id: "editDeleteMenu", label: "EditDelete\nMenu", x: 2314, y: SY, w: 50, h: SH },
 
     // ---------- Data layer ----------
-    { id: "dataRepo", label: "DataRepository", x: 1030, y: 381, w: 1460, h: 90, size: 30, labelDy: -18 },
+    { id: "dataRepo", label: "DataRepository", x: 1052, y: 381, w: 1504, h: 90, size: 30, labelDy: -18 },
     {
-      id: "dataRepoFirebase", label: "DataRepositoryFirebase", kind: "dashed", x: 1030, y: 401, w: 480, h: 40, size: 10, subSize: 5,
-      sub: "authRepository · eventsRepository · tasksRepository · usersRepository · chatRepository\nimageStorage · placedObjectsRepository · pendingChanges · isOnline()",
+      id: "dataRepoFirebase", label: "DataRepositoryFirebase", kind: "dashed", x: 1052, y: 401, w: 520, h: 40, size: 10, subSize: 5,
+      sub: "authRepository · eventsRepository · tasksRepository · usersRepository · chatRepository · audioRepository\nimageStorage · placedObjectsRepository · siteAreasRepository · pendingChanges · isOnline()",
     },
 
     repo("authRepo", "Authentication\nRepository", "AuthRepositoryFirebase", 720),
@@ -104,14 +107,16 @@
     repo("taskRepo", "Task\nRepository", "TaskRepositoryFirebase", 970),
     repo("chatRepo", "Chat\nRepository", "ChatRepositoryFirebase", 1050),
     repo("placedObjectsRepo", "PlacedObjects\nRepository", "PlacedObjectsRepositoryFirebase", 1140),
-    repo("imageStorage", "Image\nStorage", "ImageStorageFirebase", 1230),
-    repo("audioRepo", "Audio\nRepository", "AudioStorageFirebase", 1320),
-    repo("voiceRecorder", "Voice\nRecorder", "AndroidVoiceRecorder", 1410),
-    repo("voicePlayer", "Voice\nPlayer", "AndroidVoicePlayer", 1490),
+    repo("siteAreasRepo", "SiteAreas\nRepository", "SiteAreasRepositoryFirebase", 1230),
+    repo("imageStorage", "Image\nStorage", "ImageStorageFirebase", 1320),
+    { id: "storageRetries", label: "Storage\nRetries", x: 1395, y: 482, w: 46, h: 30, size: 6 },
+    repo("audioRepo", "Audio\nRepository", "AudioStorageFirebase", 1470),
+    repo("voiceRecorder", "Voice\nRecorder", "AndroidVoiceRecorder", 1560),
+    repo("voicePlayer", "Voice\nPlayer", "AndroidVoicePlayer", 1640),
 
-    repo("arSupport", "ArSupport", "ArSupportProvider", 1860, 70),
-    repo("headingSource", "Heading\nSource", "CompassHeadingSource", 1935, 64),
-    repo("locationRepo", "Location\nRepository", "NominatimLocationRepository", 2040, 80),
+    repo("arSupport", "ArSupport", "ArSupportProvider", 1904, 70),
+    repo("headingSource", "Heading\nSource", "CompassHeadingSource", 1979, 64),
+    repo("locationRepo", "Location\nRepository", "NominatimLocationRepository", 2124, 80),
 
     // Offline (data layer)
     { id: "pendingSync", label: "PendingChanges\nSync", x: 320, y: 480, w: 80, h: 34, size: 7 },
@@ -130,13 +135,13 @@
     third("firebaseAuth", "Firebase Auth", 700, 668),
     third("credentialManager", "Credential Manager\n(Google Sign-In)", 790, 700),
     third("firestore", "Firestore", 970, 690),
-    third("firebaseStorage", "Firebase Storage", 1275, 690),
-    third("mediaRecorderPlayer", "Android MediaRecorder /\nMediaPlayer", 1450, 690),
-    third("sceneview", "SceneView", 1795, 700),
-    third("arcore", "ARCore", 1862, 668),
-    third("sensors", "Android sensors\n(compass)", 1935, 700),
-    third("googleMaps", "Google Maps SDK", 1995, 668),
-    third("nominatim", "Nominatim", 2070, 700),
+    third("firebaseStorage", "Firebase Storage", 1395, 690),
+    third("mediaRecorderPlayer", "Android MediaRecorder /\nMediaPlayer", 1600, 690),
+    third("sceneview", "SceneView", 1840, 700),
+    third("arcore", "ARCore", 1906, 668),
+    third("sensors", "Android sensors\n(compass)", 1979, 700),
+    third("googleMaps", "Google Maps SDK", 2050, 668),
+    third("nominatim", "Nominatim", 2140, 700),
   ];
 
   const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
@@ -156,13 +161,18 @@
   const screenPairs = [
     "login", "signup", "forgot", "profile",
     "createEvent", "editEvent", "eventsOverview", "eventDetails", "joinEvent", "eventMap",
-    "createTask", "editTask", "tasksOverview", "taskDetails", "myTasks", "taskMap",
+    "createTask", "editTask", "tasksOverview", "taskDetails", "myTasks", "taskMap", "taskLocation",
     "announcementFeed", "announcementDetails", "createAnnouncement", "editAnnouncement",
     "chatsOverview", "chat", "createChat", "editChat", "chatDetails", "myChats",
   ];
 
   // Bus heights in the top margin (one per source so lines stay readable)
-  const BUS = { editDelete: 12, onlineOnly: 22, localIsOnline: 32, locationField: 44, fullScreenMap: 54, mapCard: 64, nav: 74, voice: 84, startupVoice: 92, startupOnline: 4 };
+  const BUS = {
+    startupOnline: 4, editDelete: 12, onlineOnly: 20, localIsOnline: 28, locationField: 36, fullScreenMap: 44,
+    locationScreen: 52, mapCard: 60, arNav: 68, taskNav: 76, voice: 84, startupVoice: 92,
+  };
+
+  const XR = 1816; // vertical lane just right of DataRepository
 
   const edges = [
     // ---- A. Screen <-> ViewModel ----
@@ -175,7 +185,8 @@
     // ---- B. ViewModel -> DataRepository ----
     ...screenPairs.map((p) => dep(p + "VM@bottom", "dataRepo@top")),
     dep("arVM@bottom", "dataRepo@top"),
-    dep([1696, bottom("arEntryVM")], "arSupport@top", [[1696, 316], [1860, 316]]),
+    dep([1732, bottom("arEntryVM")], [1732, top("dataRepo")]), // reads the role via eventsRepository
+    dep([1746, bottom("arEntryVM")], "arSupport@top", [[1746, 316], [1904, 316]]),
     dep("locationSearch@bottom", "locationRepo@top"),
 
     // ---- C. Inside the ViewModel layer ----
@@ -183,33 +194,37 @@
     dep([574, bottom("editEventVM")], [568, top("eventImageHandler")]),
     dep("eventImageHandler@bottom", "dataRepo@top"),
     ...[["createEventVM", -10], ["editEventVM", 10], ["createTaskVM", -10], ["editTaskVM", 10]].map(([id, d]) =>
-      dep([cx(id) + d, bottom(id)], "locationFormVM@bottom", [[cx(id) + d, 300], [1880, 300]])),
+      dep([cx(id) + d, bottom(id)], "locationFormVM@bottom", [[cx(id) + d, 300], [1920, 300]])),
     dep("locationFormVM", "locationSearch"),
-    dep([946, bottom("taskDetailsVM")], "voiceController@left", [[946, 258], [1060, 258], [1060, 228]]),
-    dep([1442, bottom("chatVM")], "voiceController@right", [[1442, 258], [1142, 258], [1142, 228]]),
+    dep([946, bottom("taskDetailsVM")], "voiceController@left", [[946, 258], [1104, 258], [1104, 228]]),
+    dep([1486, bottom("chatVM")], "voiceServices@right", [[1486, 258], [1186, 258], [1186, 272]]),
     dep("voiceController@bottom", "voiceServices@top"),
-    ...[["audioRepo"], ["voiceRecorder"], ["voicePlayer"]].map(([id]) =>
-      dep("voiceServices@bottom", id + "@top", [[1100, 308], [1772, 308], [1772, 442], [cx(id), 442]])),
-    dep([1754, bottom("arVM")], "headingSource@top", [[1754, 324], [1935, 324]]),
+    ...[["audioRepo", 10], ["voiceRecorder", 0], ["voicePlayer", 0]].map(([id, d]) =>
+      dep("voiceServices@bottom", [cx(id) + d, top(id)], [[1144, 308], [XR, 308], [XR, 442], [cx(id) + d, 442]])),
+    dep([1798, bottom("arVM")], "headingSource@top", [[1798, 324], [1979, 324]]),
 
-    // ---- D. UI -> shared components (dashed, routed over the top) ----
+    // ---- D. UI -> shared components / navigation (dashed, routed over the top) ----
     // Voice note
     topBus("taskDetailsScreen", 2, BUS.voice, "voiceUI", -16),
     topBus("chatScreen", 0, BUS.voice, "voiceUI", 16),
     // Maps
-    topBus("eventDetailsScreen", 2, BUS.mapCard, "mapCard"),
+    topBus("eventDetailsScreen", -1, BUS.mapCard, "mapCard"),
     topBus("taskDetailsScreen", -6, BUS.mapCard, "mapCard"),
     ...["eventMap", "taskMap"].map((p) => topBus(p + "Screen", 0, BUS.fullScreenMap, "fullScreenMap")),
-    ...["createEvent", "editEvent", "createTask", "editTask"].map((p) => topBus(p + "Screen", -6, BUS.fullScreenMap, "fullScreenMap")),
     ...["createEvent", "editEvent", "createTask", "editTask"].map((p) => topBus(p + "Screen", 6, BUS.locationField, "locationSearchField")),
-    dash([1866, bottom("mapCard")], [1962, bottom("festivarMap")], [[1866, 168], [1962, 168]]),
-    dash([1918, bottom("fullScreenMap")], [1962, bottom("festivarMap")], [[1918, 168], [1962, 168]]),
+    topBus("taskLocationScreen", 6, BUS.locationScreen, "locationScreen"),
+    dash("locationScreen@left", "fullScreenMap@right"),
+    dash([1904, bottom("mapCard")], [2058, bottom("festivarMap")], [[1904, 168], [2058, 168]]),
+    dash([1954, bottom("fullScreenMap")], [2058, bottom("festivarMap")], [[1954, 168], [2058, 168]]),
     dash("locationSearchField@bottom", "locationSearch@top"),
     // Navigation
-    topBus("eventMapScreen", 8, BUS.nav, "arEntryScreen"),
+    topBus("eventDetailsScreen", 4, BUS.arNav, "arEntryScreen"), // "AR view" row of event details
+    topBus("taskDetailsScreen", -12, BUS.taskNav, "taskLocationScreen", -6), // "Pin it" button
     dash("arEntryScreen@right", "arScreen@left"),
-    // Offline UI (OnlineOnly / EditDeleteMenu arrows point from the screen to the component it uses)
-    ...["login", "signup", "forgot", "joinEvent", "eventsOverview", "eventDetails", "announcementFeed", "announcementDetails"]
+    // Offline UI — LocalIsOnline is one-way (LocalIsOnline ⇢ target);
+    // OnlineOnly / EditDeleteMenu arrows point from the screen to the component it uses.
+    ...["login", "signup", "forgot", "profile", "createEvent", "editEvent", "joinEvent", "eventsOverview", "eventDetails",
+        "announcementFeed", "announcementDetails", "chatsOverview", "chat", "chatDetails", "myChats"]
       .map((p) => topBus("localIsOnline", 0, BUS.localIsOnline, p + "Screen", -7)),
     topBus("localIsOnline", 0, BUS.localIsOnline, "voiceUI", 0),
     topBus("localIsOnline", 0, BUS.localIsOnline, "editDeleteMenu", -10),
@@ -222,12 +237,15 @@
     dash([245, bottom("appStartup")], [430, top("pendingStore")], [[245, 436], [430, 436]]),
     dash([245, bottom("appStartup")], [600, top("connectivityRepo")], [[245, 436], [600, 436]]),
     dash([245, bottom("appStartup")], [505, bottom("firestoreCache")], [[245, 604], [505, 604]]),
-    dash([258, top("appStartup")], [2104, top("localIsOnline")], [[258, BUS.startupOnline], [2104 - 12, BUS.startupOnline], [2104 - 12, top("localIsOnline") - 4], [2104, top("localIsOnline") - 4]]),
-    dash([232, top("appStartup")], "voiceServices@left", [[232, BUS.startupVoice], [1050, BUS.startupVoice], [1050, 272]]),
+    dash([245, bottom("appStartup")], "storageRetries@left", [[245, 604], [1364, 604], [1364, 482]]),
+    // Enters LocalIsOnline from the left so it can't be mistaken for one of LocalIsOnline's own arrows.
+    dash([258, top("appStartup")], [2176, 150], [[258, BUS.startupOnline], [2170, BUS.startupOnline], [2170, 150]]),
+    dash([232, top("appStartup")], "voiceServices@left", [[232, BUS.startupVoice], [1094, BUS.startupVoice], [1094, 272]]),
 
     // ---- F. DataRepository -> repositories ----
-    ...["authRepo", "eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo", "imageStorage"]
+    ...["authRepo", "eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo", "siteAreasRepo", "imageStorage"]
       .map((id) => dep("dataRepo@bottom", id + "@top")),
+    dep([1458, 426], [1458, top("audioRepo")]), // deletes a voice note's audio when a task is deleted
     dep([452, 426], [452, top("pendingStore")]),
     dep([625, 426], [625, top("connectivityRepo")]),
 
@@ -236,7 +254,7 @@
       dep([cx(id) - 24, bottom(id)], [615, bottom("connectivityRepo")], [[cx(id) - 24, 517], [615, 517]]),
       dep([cx(id) - 16, bottom(id)], [450, bottom("pendingStore")], [[cx(id) - 16, 525], [450, 525]]),
     ]),
-    ...["eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo"].map((id) =>
+    ...["eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo", "siteAreasRepo"].map((id) =>
       dep([cx(id) - 8, bottom(id)], [540, top("firestoreCache")], [[cx(id) - 8, 535], [540, 535]])),
     dep("firestoreCache@right", [585, bottom("connectivityRepo")], [[585, 572]]),
     dep([335, bottom("pendingSync")], [575, bottom("connectivityRepo")], [[335, 511], [575, 511]]),
@@ -247,9 +265,10 @@
     // ---- H. Data layer -> third parties ----
     dep([710, bottom("authRepo")], "firebaseAuth@top"),
     dep([732, bottom("authRepo")], "credentialManager@top"),
-    ...["eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo"].map((id) => dep(id + "@bottom", "firestore")),
+    ...["eventsRepo", "userRepo", "taskRepo", "chatRepo", "placedObjectsRepo", "siteAreasRepo"].map((id) => dep(id + "@bottom", "firestore")),
     dep([540, bottom("firestoreCache")], "firestoreOfflineCache@top"),
     dep("imageStorage@bottom", "firebaseStorage"),
+    dep("storageRetries@bottom", "firebaseStorage@top"),
     dep("audioRepo@bottom", "firebaseStorage"),
     dep("voiceRecorder@bottom", "mediaRecorderPlayer"),
     dep("voicePlayer@bottom", "mediaRecorderPlayer"),
@@ -260,13 +279,13 @@
     dep("locationRepo@bottom", "nominatim"),
 
     // ---- I. UI -> third parties ----
-    dep([1796, bottom("arCamera")], "sceneview@top"),
-    dep([1806, bottom("arCamera")], "arcore@top", [[1806, 640], [1855, 640]]),
-    dep([1978, bottom("festivarMap")], "googleMaps@top", [[1978, 645], [1995, 645]]),
+    dep([1840, bottom("arCamera")], "sceneview@top"),
+    dep([1850, bottom("arCamera")], "arcore@top", [[1850, 640], [1898, 640]]),
+    dep([2074, bottom("festivarMap")], "googleMaps@top", [[2074, 645], [2050, 645]]),
   ];
 
   window.DIAGRAM = {
-    width: 2480,
+    width: 2580,
     height: 720,
 
     layers: [
@@ -281,18 +300,18 @@
       { label: "Authentication", x1: 293, y1: 110, x2: 438, y2: 288 },
       { label: "Profile", x1: 455, y1: 110, x2: 501, y2: 288 },
       { label: "Events", x1: 517, y1: 110, x2: 773, y2: 288 },
-      { label: "Tasks", x1: 789, y1: 110, x2: 1045, y2: 288 },
-      { label: "VoiceNote", x1: 1056, y1: 110, x2: 1150, y2: 288 },
-      { label: "Announcements", x1: 1160, y1: 110, x2: 1366, y2: 288 },
-      { label: "Chats", x1: 1378, y1: 110, x2: 1660, y2: 288 },
-      { label: "AR", x1: 1670, y1: 110, x2: 1822, y2: 288 },
-      { label: "Map components (shared)", x1: 1834, y1: 110, x2: 2058, y2: 260 },
-      { label: "Offline UI", x1: 2072, y1: 110, x2: 2250, y2: 172 },
+      { label: "Tasks", x1: 789, y1: 110, x2: 1087, y2: 288 },
+      { label: "VoiceNote", x1: 1100, y1: 110, x2: 1194, y2: 288 },
+      { label: "Announcements", x1: 1204, y1: 110, x2: 1410, y2: 288 },
+      { label: "Chats", x1: 1422, y1: 110, x2: 1704, y2: 288 },
+      { label: "AR", x1: 1714, y1: 110, x2: 1866, y2: 288 },
+      { label: "Map components (shared)", x1: 1876, y1: 110, x2: 2158, y2: 260 },
+      { label: "Offline UI", x1: 2168, y1: 110, x2: 2346, y2: 172 },
       { label: "Offline", x1: 256, y1: 450, x2: 668, y2: 614 },
     ],
 
     legend: {
-      x: 2110, y: 340, w: 350,
+      x: 2210, y: 340, w: 350,
       items: [
         { arrow: "both", label: "Screen ↔ its ViewModel (state & events)" },
         { arrow: "end", label: "Data dependency (method call, read / write) towards the layer below" },

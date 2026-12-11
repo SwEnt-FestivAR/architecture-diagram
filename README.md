@@ -14,5 +14,6 @@ Architecture diagram of [FestivAR](https://github.com/SwEnt-FestivAR/FestivAR), 
 
 - `diagram.js` — the data: layers, groups, boxes and the arrows between them.
 - `render.js` — draws it (clean rounded boxes, hand-written Excalidraw font).
+- `previous/` — the previous version of the diagram (linked from the "Previous version" button).
 
 Open `index.html` in a browser, or see the live version above.
