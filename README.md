@@ -9,8 +9,6 @@
   <a href="https://swent-festivar.github.io/architecture-diagram/"><b>👉 swent-festivar.github.io/architecture-diagram</b></a>
 </p>
 
-# architecture-diagram
-
 Architecture diagram of [FestivAR](https://github.com/SwEnt-FestivAR/FestivAR), served with GitHub Pages (no build step).
 
 - `diagram.js` — the data: layers, groups, boxes and the arrows between them.
